@@ -34,7 +34,7 @@ jobs:
           cp -r site/dist _site/dist
           cp docs/site-preview.jpg _site/og.jpg
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
