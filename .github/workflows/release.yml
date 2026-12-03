@@ -1,8 +1,10 @@
 # Publishes to npm (with provenance) and creates a GitHub release when a version tag is pushed.
 #
 # One-time setup:
-#   1. Create an npm "Automation" access token on npmjs.com (Access Tokens → Generate New Token).
+#   1. On npmjs.com: Access Tokens → Generate New Token → Granular Access Token,
+#      permissions "Read and write", tick "Bypass two-factor authentication".
 #   2. Add it to this repository: Settings → Secrets and variables → Actions → New secret "NPM_TOKEN".
+#   (Once the package exists you can switch to npm "Trusted Publishing" and delete the token.)
 #
 # To release:
 #   npm version patch   # or minor / major: bumps package.json and creates the tag
