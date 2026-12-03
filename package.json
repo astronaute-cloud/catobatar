@@ -1,0 +1,66 @@
+{
+  "name": "catobatar",
+  "version": "0.1.0",
+  "description": "Deterministic cute cat-head avatars from any string. 8 breeds, 19 moods, 3 styles. Pure SVG, zero dependencies, ~7 KB gzipped.",
+  "keywords": [
+    "avatar",
+    "avatars",
+    "identicon",
+    "cat",
+    "kawaii",
+    "svg",
+    "generator",
+    "deterministic",
+    "placeholder",
+    "profile-picture",
+    "default-avatar",
+    "zero-dependency"
+  ],
+  "license": "MIT",
+  "homepage": "https://astronaute-cloud.github.io/catobatar/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/astronaute-cloud/catobatar.git"
+  },
+  "bugs": {
+    "url": "https://github.com/astronaute-cloud/catobatar/issues"
+  },
+  "type": "module",
+  "main": "./dist/catobatar.js",
+  "module": "./dist/catobatar.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/catobatar.js",
+  "jsdelivr": "./dist/catobatar.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/catobatar.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && esbuild src/index.ts --bundle --minify --format=esm --outfile=dist/catobatar.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p site/tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "size": "node scripts/size.mjs",
+    "site": "esbuild site/main.ts --bundle --format=esm --outdir=site/dist --servedir=site --serve=0.0.0.0:3002",
+    "build:site": "esbuild site/main.ts --bundle --minify --format=esm --outdir=site/dist",
+    "readme:art": "npm run build && node scripts/readme-art.mjs",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build && npm run size"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

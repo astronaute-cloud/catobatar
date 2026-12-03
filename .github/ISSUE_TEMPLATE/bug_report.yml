@@ -1,0 +1,31 @@
+name: 🐛 Bug report
+description: Something is broken or looks wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: A clear description, and a screenshot if a cat looks wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: The exact call, e.g. `catobatar("alice", { style: "sticker", expression: "cool" })`
+      render: js
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: catobatar version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "Chrome 140 / Node 24 / React 19…"

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>catobatar — une tête de chat kawaii pour chaque nom</title>
+  <meta name="description" content="Avatars de chats kawaii déterministes à partir de n'importe quel texte : 8 races, 3 styles, 19 humeurs. SVG, zéro dépendance." />
+  <meta name="color-scheme" content="light dark" />
+  <!-- link previews on Discord, X, Reddit, Slack… -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="catobatar — a cute cat avatar for every name" />
+  <meta property="og:description" content="Type a name, get a unique kawaii cat. 8 breeds, 19 moods, 3 styles. Pure SVG, zero dependencies." />
+  <meta property="og:url" content="https://astronaute-cloud.github.io/catobatar/" />
+  <meta property="og:image" content="https://astronaute-cloud.github.io/catobatar/og.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script>
+    // thème appliqué avant le premier rendu (pas de flash)
+    document.documentElement.dataset.theme =
+      localStorage.getItem("catobatar:theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;600;700&display=swap" />
+  <link rel="stylesheet" href="./style.css" />
+  <link id="favicon" rel="icon" href="data:," />
+</head>
+<body>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <header class="nav" id="nav">
+    <a class="brand" href="#top"><span id="brand-cat" class="brand-cat"></span><span>catobatar</span></a>
+    <nav id="menu" class="menu">
+      <a href="#editor" data-i18n="nav.editor">Éditeur</a>
+      <a href="#moods" data-i18n="nav.moods">Humeurs</a>
+      <a href="#breeds" data-i18n="nav.breeds">Races</a>
+      <a href="#examples" data-i18n="nav.examples">Exemples</a>
+      <a href="#wall" data-i18n="nav.wall">Le mur</a>
+      <a href="#docs" data-i18n="nav.docs">Docs</a>
+    </nav>
+    <div class="nav-right">
+      <a class="gh-btn" href="https://github.com/astronaute-cloud/catobatar" target="_blank" rel="noopener" title="GitHub">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
+        <span data-i18n="nav.star">Star sur GitHub</span>
+      </a>
+      <button id="lang" class="icon-btn lang-btn" type="button" aria-label="Switch to English" data-i18n-attr="aria-label:a.lang;title:a.lang" title="Switch to English">EN</button>
+      <button id="theme" class="icon-btn" type="button" aria-label="Changer de thème" data-i18n-attr="aria-label:a.theme">
+        <span class="sun">☀︎</span><span class="moon">☾</span>
+      </button>
+      <button id="burger" class="icon-btn burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-left">
+        <p class="pill reveal" data-i18n-html="hero.pill"><span class="dot"></span>19 humeurs · 8 races · 3 styles</p>
+        <h1 class="wordmark" id="wordmark" aria-label="catobatar">catobatar</h1>
+        <p class="tagline reveal" style="--d: 1" data-i18n="hero.tagline">Une tête de chat kawaii, unique et stable, pour chaque nom, e-mail ou pseudo. Du SVG pur, zéro dépendance.</p>
+
+        <div class="finder reveal" style="--d: 2">
+          <label for="hero-name" class="finder-label" data-i18n="hero.find">Trouve ton chat</label>
+          <div class="finder-box">
+            <input id="hero-name" type="text" autocomplete="off" spellcheck="false" />
+            <button id="shuffle" class="icon-btn" type="button" title="Un nom au hasard" aria-label="Un nom au hasard" data-i18n-attr="title:a.random;aria-label:a.random"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
+          </div>
+        </div>
+
+        <div class="cta reveal" style="--d: 3">
+          <a class="btn primary" href="#editor" data-i18n-html="hero.cta">Personnaliser mon chat <span aria-hidden="true">→</span></a>
+          <button class="btn ghost mono" type="button" data-copy-text="npm install catobatar"><span class="faint">$</span> npm i catobatar <span class="faint">⧉</span></button>
+        </div>
+      </div>
+
+      <div class="hero-right reveal" style="--d: 2">
+        <div class="stage" id="stage">
+          <div class="halo"></div>
+          <svg class="ring-text" viewBox="0 0 200 200" aria-hidden="true">
+            <defs><path id="ring-path" d="M100,100 m-82,0 a82,82 0 1,1 164,0 a82,82 0 1,1 -164,0" /></defs>
+            <circle class="ring-band" cx="100" cy="100" r="82" />
+            <text><textPath href="#ring-path" textLength="508" data-i18n="hero.ring">✦ 19 humeurs ✦ 8 races ✦ 3 styles ✦ 0 dépendance ✦ 100 % SVG </textPath></text>
+          </svg>
+          <div class="orbit" id="orbit" aria-hidden="true"></div>
+          <div id="hero-cat" class="hero-cat look"></div>
+          <div class="mood-chip" id="mood-chip"></div>
+        </div>
+        <div class="hero-traits" id="hero-traits"></div>
+      </div>
+      <a class="scroll-cue" href="#ribbon" aria-label="Défiler" data-i18n-attr="aria-label:a.scroll"><span></span></a>
+    </section>
+
+    <!-- RIBBON -->
+    <section class="ribbon" id="ribbon" aria-label="Défilé de chats" data-i18n-attr="aria-label:a.ribbon">
+      <div class="marquee"><div class="track" id="track-a"></div></div>
+      <div class="marquee reverse"><div class="track" id="track-b"></div></div>
+    </section>
+
+    <!-- STATS -->
+    <section class="stats">
+      <div class="reveal"><strong data-count="7" data-suffix=" Ko">7 Ko</strong><span data-i18n="stats.gz">gzippé, tout compris</span></div>
+      <div class="reveal" style="--d: 1"><strong data-count="0">0</strong><span data-i18n="stats.dep">dépendance</span></div>
+      <div class="reveal" style="--d: 2"><strong id="stat-combos" data-suffix=" M">—</strong><span data-i18n="stats.cats">chats possibles</span><small class="stat-why" id="stat-combos-why"></small></div>
+      <div class="reveal" style="--d: 3"><strong data-count="19">19</strong><span data-i18n="stats.moods">humeurs</span></div>
+      <div class="reveal" style="--d: 4"><strong data-count="8">8</strong><span data-i18n="stats.breeds">races</span></div>
+    </section>
+
+    <!-- EDITOR -->
+    <section id="editor" class="section">
+      <header class="section-head reveal">
+        <p class="eyebrow" data-i18n="ed.eyebrow">01 · Éditeur</p>
+        <h2 data-i18n="ed.h">Façonne ton chat</h2>
+        <p class="muted" data-i18n="ed.p">Chaque réglage est dans l'URL : copie le lien, ton chat suit.</p>
+      </header>
+      <div class="gen card spot reveal">
+        <div class="gen-preview">
+          <div class="gen-stage">
+            <div id="gen-cat" class="gen-cat"></div>
+            <p id="gen-caption" class="gen-caption"></p>
+          </div>
+          <div class="gen-actions">
+            <button id="dl-svg" class="btn" type="button">SVG</button>
+            <button id="dl-png" class="btn" type="button">PNG</button>
+            <button id="copy-svg" class="btn" type="button" data-i18n="ed.copy">Copier</button>
+            <button id="share" class="btn primary" type="button" data-i18n="ed.share">Partager</button>
+          </div>
+        </div>
+        <form class="gen-controls" onsubmit="return false">
+          <div class="gen-top">
+            <label class="field"><span data-i18n="ed.name">Nom</span> <input id="gen-name" type="text" autocomplete="off" spellcheck="false" /></label>
+            <div class="gen-buttons">
+              <button id="randomize" class="btn" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg> <span data-i18n="ed.random">Au hasard</span></button>
+              <button id="reset" class="btn" type="button" data-i18n="ed.reset">Réinitialiser</button>
+            </div>
+          </div>
+          <div class="seg-group"><span class="seg-label" data-i18n="ed.breed">Race</span><div class="seg tiles breeds scroller" id="seg-breed"></div></div>
+          <div class="seg-group"><span class="seg-label" data-i18n="ed.mood">Humeur</span><div class="seg tiles moods-pick scroller" id="seg-expression"></div></div>
+          <div class="row">
+            <div class="seg-group"><span class="seg-label" data-i18n="ed.style">Style</span><div class="seg pills" id="seg-style"></div></div>
+            <div class="seg-group"><span class="seg-label" data-i18n="ed.bg">Fond</span><div class="seg pills" id="seg-background"></div></div>
+            <div class="seg-group"><span class="seg-label" data-i18n="ed.anim">Animation</span><div class="seg pills" id="seg-animate"></div></div>
+          </div>
+          <div class="traits-box">
+            <div class="traits-head">
+              <span class="seg-label" data-i18n="ed.traitsT">Traits</span>
+              <small data-i18n="ed.traitsP">Les flèches changent une valeur et la figent. Le cadenas la libère.</small>
+            </div>
+            <div id="trait-sliders" class="traits"></div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- MOODS -->
+    <section id="moods" class="section">
+      <header class="section-head reveal">
+        <p class="eyebrow" data-i18n="mo.eyebrow">02 · Humeurs</p>
+        <h2 data-i18n="mo.h">19 humeurs, un seul chat</h2>
+        <p class="muted" data-i18n-html="mo.p">L'option <code>expression</code> change le regard, la bouche et les petits signes autour. Clique pour l'essayer.</p>
+      </header>
+      <div id="expressions" class="moods"></div>
+    </section>
+
+    <!-- BREEDS -->
+    <section id="breeds" class="section">
+      <header class="section-head reveal">
+        <p class="eyebrow" data-i18n="br.eyebrow">03 · Races</p>
+        <h2 data-i18n="br.h">Huit races, chacune sa bouille</h2>
+        <p class="muted" data-i18n="br.p">Oreilles, tête, pelages, motifs et yeux viennent de la race. Clique pour la figer.</p>
+      </header>
+      <div id="breed-grid" class="breed-grid"></div>
+    </section>
+
+    <!-- STYLES -->
+    <section id="styles" class="section">
+      <header class="section-head reveal">
+        <p class="eyebrow" data-i18n="st.eyebrow">04 · Styles</p>
+        <h2 data-i18n="st.h">Trois styles de dessin</h2>
+        <p class="muted" data-i18n="st.p">Même chat, même nom : seul le trait change.</p>
+      </header>
+      <div id="style-grid" class="style-grid"></div>
+    </section>
+
+    <!-- INTEGRATE -->
+    <section id="integrate" class="section split">
+      <div class="reveal">
+        <p class="eyebrow" data-i18n="in.eyebrow">05 · Intégration</p>
+        <h2 data-i18n="in.h">En place en trente secondes</h2>
+        <p class="muted" data-i18n="in.p">Un appel par personne : le pseudo fait le reste. Le même pseudo donne toujours le même chat, sur tous les appareils.</p>
+        <div class="tabs" role="tablist" aria-label="Gestionnaire de paquets" data-i18n-attr="aria-label:a.pm" id="pm-tabs"></div>
+        <div class="install">
+          <span class="faint">$</span><code id="install-cmd"></code>
+          <button class="copy" type="button" data-copy="install-cmd" aria-label="Copier la commande" data-i18n-attr="aria-label:a.copycmd">⧉</button>
+        </div>
+      </div>
+      <div class="reveal" style="--d: 1">
+        <div class="config-head">
+          <span data-i18n="in.config">ta config</span>
+          <span class="config-meta">
+            <select id="framework" aria-label="Framework">
+              <option value="js">js</option>
+              <option value="react">react</option>
+              <option value="vue">vue</option>
+            </select>
+            <span id="config-file">avatar.js</span>
+          </span>
+        </div>
+        <div class="codecard">
+          <pre><code id="config-code"></code></pre>
+          <button class="copy" type="button" data-copy="config-code" aria-label="Copier le code" data-i18n-attr="aria-label:a.copycode">⧉</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAT DEMO -->
+    <section class="section split sec-chat">
+      <div class="reveal">
+        <p class="eyebrow" data-i18n="ch.eyebrow">06 · En situation</p>
+        <h2 data-i18n="ch.h">Chaque membre a sa bouille</h2>
+        <p class="muted" data-i18n="ch.p">Celui que tu croises dans un fil, tu le reconnais dans la barre latérale. Plus de photo à téléverser, plus d'initiales grises.</p>
+      </div>
+      <div class="chat card reveal" style="--d: 1" aria-label="Exemple de messagerie" data-i18n-attr="aria-label:a.chat">
+        <div class="chat-head"><span data-i18n="ch.chan"># général</span><span id="chat-faces" class="faces"></span></div>
+        <div id="chat-log" class="chat-log"></div>
+      </div>
+    </section>
+
+    <!-- EXAMPLES -->
+    <section id="examples" class="section">
+      <header class="section-head reveal">
+        <p class="eyebrow" data-i18n="ex.eyebrow">07 · Exemples</p>
+        <h2 data-i18n="ex.h">Un chat qui a du caractère</h2>
+        <p class="muted" data-i18n-html="ex.p">Avec l'option <code>look</code>, le chat regarde où tu veux. Tape ton pseudo : il lit avec toi. Affiche ton mot de passe : il se cache les yeux.</p>
+      </header>
+      <div class="login card spot reveal">
+        <div class="login-side">
+          <div id="login-cat" class="login-cat look" aria-hidden="true"></div>
+          <p id="login-hint" class="login-hint" aria-live="polite">Salut ! Dis-moi qui tu es.</p>
+        </div>
+        <form id="login-form" class="login-form" autocomplete="off" novalidate>
+          <h3 data-i18n="lg.h">Connexion</h3>
+          <label class="field"><span data-i18n="lg.id">E-mail ou pseudo</span>
+            <input id="login-id" type="text" spellcheck="false" placeholder="toi@exemple.fr" data-i18n-attr="placeholder:lg.ph" />
+          </label>
+          <label class="field"><span data-i18n="lg.pw">Mot de passe</span>
+            <span class="pw">
+              <input id="login-pw" type="password" placeholder="••••••••" />
+              <button id="login-eye" class="pw-eye" type="button" aria-pressed="false" aria-label="Afficher le mot de passe">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg>
+              </button>
+            </span>
+          </label>
+          <button class="btn primary" type="submit" data-i18n="lg.submit">Se connecter</button>
+          <p class="faint login-note" data-i18n="lg.note">Démo : rien n'est envoyé, rien n'est stocké.</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- WALL -->
+    <section id="wall" class="section wide">
+      <header class="section-head row-head reveal">
+        <div>
+          <p class="eyebrow" data-i18n="wa.eyebrow">08 · Le mur</p>
+          <h2 data-i18n="wa.h">Le mur des chats</h2>
+          <p class="muted" data-i18n="wa.p">Chaque chat est le nom de quelqu'un, et personne n'a choisi sa couleur.</p>
+        </div>
+        <div class="wall-actions">
+          <button id="wall-add" type="button" class="btn primary" data-i18n="wa.add">Laisser mon chat</button>
+          <button id="zoom-out" class="icon-btn" type="button" aria-label="Dézoomer" data-i18n-attr="aria-label:a.zoomout">−</button>
+          <button id="zoom-in" class="icon-btn" type="button" aria-label="Zoomer" data-i18n-attr="aria-label:a.zoomin">+</button>
+        </div>
+      </header>
+      <div id="wall-grid" class="wall"></div>
+    </section>
+
+    <!-- DOCS -->
+    <section id="docs" class="section">
+      <header class="section-head reveal">
+        <p class="eyebrow" data-i18n="do.eyebrow">09 · Docs</p>
+        <h2 data-i18n="do.h">Toute l'API sur une page</h2>
+      </header>
+      <div class="docs">
+        <div class="docs-fns card reveal">
+          <h3 data-i18n="do.fn">Fonctions</h3>
+          <ul class="fn-list">
+            <li><code>catobatar(name, options?)</code><span data-i18n="do.f1">Renvoie le SVG en texte, à poser dans le DOM.</span></li>
+            <li><code>catobatarUri(name, options?)</code><span data-i18n="do.f2">Renvoie une URI data:, prête pour &lt;img src&gt;.</span></li>
+            <li><code>describe(name)</code><span data-i18n="do.f3">Dit quels traits ce nom donne, sans rien dessiner.</span></li>
+          </ul>
+          <pre class="code"><code id="doc-api"></code></pre>
+        </div>
+
+        <div class="docs-opts card reveal" style="--d: 1">
+          <h3 data-i18n="do.opts">Options</h3>
+          <dl class="opt-list">
+            <div class="opt"><dt>size</dt><dd><p data-i18n="do.size">Largeur et hauteur en px. Sans elle, le CSS décide.</p></dd></div>
+            <div class="opt"><dt>style</dt><dd><p data-i18n="do.style">Le style de dessin.</p><span class="chips"><i>kawaii</i><i>sticker</i><i>minimal</i></span></dd></div>
+            <div class="opt"><dt>expression</dt><dd><p data-i18n="do.expr">L'humeur du chat.</p><span class="chips" id="doc-expr"></span></dd></div>
+            <div class="opt"><dt>background</dt><dd><p data-i18n="do.bg">La forme du fond.</p><span class="chips"><i>none</i><i>circle</i><i>square</i><i>squircle</i></span></dd></div>
+            <div class="opt"><dt>backgroundColor</dt><dd><p data-i18n="do.bgc">Couleur CSS du fond. Sans elle, un pastel tiré du nom.</p></dd></div>
+            <div class="opt"><dt>animate</dt><dd><p data-i18n="do.anim">Clignement des yeux et oreille qui bouge.</p><span class="chips"><i>hover</i><i>always</i></span></dd></div>
+            <div class="opt"><dt>traits</dt><dd><p data-i18n-html="do.traits.d">Fige un trait par son nom (<code>{ breed: "persian" }</code>) ou par une position entre 0 et 1.</p></dd></div>
+            <div class="opt"><dt>look</dt><dd><p data-i18n-html="do.look"><code>[x, y]</code> entre −1 et 1 : où le chat regarde. Les classes <code>cb-g</code> et <code>cb-f</code> permettent de l'animer en CSS.</p></dd></div>
+            <div class="opt"><dt>normalize</dt><dd><p data-i18n-html="do.norm">NFC, espaces retirés et minuscules avant le hash. Activé par défaut.</p></dd></div>
+            <div class="opt"><dt>title</dt><dd><p data-i18n-html="do.title">Ajoute un <code>&lt;title&gt;</code> pour les lecteurs d'écran.</p></dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="docs-traits card reveal">
+        <div class="docs-traits-head">
+          <h3 data-i18n="do.traits">Traits</h3>
+          <p class="muted" data-i18n-html="do.traits.p">Les valeurs acceptées par <code>traits</code>. Clique sur une valeur pour l'essayer dans l'éditeur.</p>
+        </div>
+        <div id="doc-traits" class="doc-traits"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-top">
+      <a class="brand" href="#top"><span id="foot-cat" class="brand-cat"></span><span>catobatar</span></a>
+      <div class="foot-links"><a href="#editor" data-i18n="nav.editor">Éditeur</a><a href="#moods" data-i18n="nav.moods">Humeurs</a><a href="#breeds" data-i18n="nav.breeds">Races</a><a href="#examples" data-i18n="nav.examples">Exemples</a><a href="#wall" data-i18n="nav.wall">Le mur</a><a href="#docs" data-i18n="nav.docs">Docs</a><a href="https://github.com/astronaute-cloud/catobatar" target="_blank" rel="noopener">GitHub</a><a href="https://www.npmjs.com/package/catobatar" target="_blank" rel="noopener">npm</a></div>
+    </div>
+    <p data-i18n="ft.p">Licence MIT. Chaque chat de cette page a été dessiné dans ton navigateur.</p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./dist/main.js"></script>
+</body>
+</html>

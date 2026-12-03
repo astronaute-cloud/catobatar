@@ -1,0 +1,11 @@
+node_modules
+dist
+site/dist
+_site
+coverage
+*.log
+*.tgz
+.DS_Store
+.idea
+.vscode
+.env

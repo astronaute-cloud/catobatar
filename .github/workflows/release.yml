@@ -1,0 +1,40 @@
+# Publishes to npm (with provenance) and creates a GitHub release when a version tag is pushed.
+#
+# One-time setup:
+#   1. Create an npm "Automation" access token on npmjs.com (Access Tokens → Generate New Token).
+#   2. Add it to this repository: Settings → Secrets and variables → Actions → New secret "NPM_TOKEN".
+#
+# To release:
+#   npm version patch   # or minor / major: bumps package.json and creates the tag
+#   git push --follow-tags
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write   # create the GitHub release
+  id-token: write   # npm provenance
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - name: Check that the tag matches package.json
+        run: test "v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}"
+      - name: Publish to npm
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Create the GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
